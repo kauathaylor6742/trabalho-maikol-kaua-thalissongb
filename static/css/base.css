@@ -1,0 +1,35 @@
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#242045;--blue:#3933b2;--line:#dedde9;--paper:#f6f5ef;--tint:#eeedff;scroll-padding:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--blue);font-weight:650;text-underline-offset:4px}
+h1,h2,h3,p{margin:0 0 1rem}
+h1,h2,.marca,.stat strong{letter-spacing:-.045em;line-height:1.1}
+h1{font-size:clamp(2rem,4vw,3.4rem)}
+h2{font-size:1.4rem}
+.eyebrow,.stat span{font:700 .78rem/1.4 monospace;text-transform:uppercase;letter-spacing:.09em}
+.eyebrow{color:var(--blue)}
+small,.aviso,footer{color:#575570;font-size:.9rem}
+button,input,select,textarea,.btn{font:inherit;border:1px solid var(--line);border-radius:12px;padding:.7rem .95rem;background:white;color:inherit;max-width:100%}
+input,select,textarea{display:block;width:100%;margin-top:.35rem;font-weight:400}
+input[type=checkbox]{display:inline;width:auto}
+label{display:block;font-size:.95rem;font-weight:650}
+button,summary,.btn{cursor:pointer;font-weight:650}
+button,.btn{display:inline-block;text-decoration:none;transition:background .18s,transform .18s}
+button:hover,.btn:hover{transform:translateY(-2px);background:var(--tint)}
+.btn,.ativo,[aria-pressed=true]:not(.olho){background:var(--blue);color:white;border-color:transparent}
+.btn:hover{background:#282385}
+:focus-visible{outline:3px solid #b94b16;outline-offset:2px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-200vw;z-index:5;background:white;padding:1rem}
+.skip:focus{left:0}
+.alerta,.caps,.zona-perigo{padding:1rem;border-radius:14px;background:#ffeadc;border-left:5px solid #d05524}
+.sucesso,.selo-ok{background:#daf7eb;border-color:#08715d}
+.btn-perigo,.vermelho,.link-perigo,.caps{color:#982837}
+.senha{position:relative;display:block}
+.senha input{padding-right:3rem}
+.olho{position:absolute;right:4px;top:3px;padding:.5rem;border:none;display:flex;color:var(--blue);background:white}
+.olho:not(.ativo) .risco{display:none}
+[aria-busy=true] button:disabled{cursor:wait;opacity:.75}
+button:disabled:before{content:"";display:inline-block;width:.7em;height:.7em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:giro .7s infinite linear;margin-right:.4em}
+@keyframes giro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,:before{animation:none!important;transition:none!important}}

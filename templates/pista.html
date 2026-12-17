@@ -1,0 +1,9 @@
+<svg class="pista" aria-hidden="true" viewBox="0 0 460 300">
+  <circle cx="282" cy="118" r="103" fill="#ff865e"/>
+  <path fill="#aea8ff" d="M0 167Q112 87 229 162T460 128V300H0Z"/>
+  <path fill="#5147dc" d="M0 189Q130 235 322 151T460 174V300H0Z"/>
+  <path fill="#252051" d="M0 239Q149 150 460 205V300H0Z"/>
+  {% for n in range(8) %}
+  <path d="M{{ 40+n*49 }} 310 C{{ 80+n*25 }} 215 435 221 304 181 Q244 164 259 144" stroke="#fff2cc" stroke-width="2" fill="none"/>
+  {% endfor %}
+</svg>

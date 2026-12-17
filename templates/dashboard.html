@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titulo %}Meu Painel · PulseFit{% endblock %}
+{% block head %}<script src="/static/js/chart.js"></script>{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div><p class="eyebrow">Diário / Visão geral</p><h1>Ritmo · {{ usuario.nome }}</h1></div>
+  <a class="btn" href="#registrar">+ Registrar medição</a>
+</div>
+<p>Use dados fictícios de adultos e imagens de exemplo. <a href="#timeline">Consultar fotos ↓</a></p>
+{% if not ultimo %}<p class="alerta">Seu diário está vazio. Comece com uma medição para visualizar a evolução.</p>{% endif %}
+{% include 'indicadores.html' %}
+<h2>Registros por frequência</h2><div class="filtros" id="ritmo">{% for k,v in PERIODICIDADES.items() %}<button type="button" data-ritmo="{{ k }}">{{ v }} · {{ extra[k] }}</button>{% endfor %}</div><div class="grid">{% include 'grafico.html' %}
+<aside>{% include 'metas.html' %}</aside>
+</div>{% include 'medicao.html' %}
+{% include 'fotos.html' %}
+<script type="application/json" id="dados-grafico">{{ dados_grafico|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}
