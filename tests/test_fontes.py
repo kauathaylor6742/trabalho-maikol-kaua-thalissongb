@@ -90,3 +90,20 @@ class FontesFirebase(TestCase):
         os.environ["FIREBASE_CREDENTIALS_JSON"] = base64.b64encode(self.json.encode()).decode()
         firebase_config._carregar_credenciais()
         self.certificado.assert_called_once_with(self.dados)
+
+    def test_valor_copiado_do_painel(self):
+        for valor in ("'" + self.json + "'", '"' + self.json + '"', json.dumps(self.json),
+                      "FIREBASE_CREDENTIALS_JSON='" + self.json + "'", "\ufeff" + self.json):
+            self.assertEqual(firebase_config._decodificar(valor), self.dados)
+
+    def test_quebras_na_chave(self):
+        pem = "-----BEGIN PRIVATE KEY-----\nexemplo\n-----END PRIVATE KEY-----\n"
+        bruto = json.dumps(dict(self.dados, private_key=pem))
+        for valor in (bruto, bruto.replace("\\n", "\n"), bruto.replace("\\n", "\\\\n")):
+            self.assertEqual(firebase_config._decodificar(valor)["private_key"], pem)
+
+    def test_vercel_nao_usa_arquivo_local(self):
+        self.local.write_text(self.json)
+        with patch.object(settings, "EM_VERCEL", True):
+            with self.assertRaisesRegex(ConfiguracaoInvalida, "FIREBASE_CREDENTIALS_JSON"):
+                firebase_config._carregar_credenciais()

@@ -9,7 +9,6 @@ A inicialização é preguiçosa: importar o módulo não exige credenciais.
 import base64
 import json
 import os
-from pathlib import Path
 from threading import RLock
 
 from config import settings
@@ -21,10 +20,38 @@ _db = None
 _db_lock = RLock()
 
 
+def _decodificar(bruto):
+    """Aceita o arquivo JSON, o valor copiado do .env e o formato base64."""
+    valor = bruto.strip().lstrip("\ufeff").strip()
+    if valor.startswith("FIREBASE_CREDENTIALS_JSON="):
+        valor = valor.partition("=")[2].strip()
+    try:
+        if len(valor) >= 2 and valor[0] == valor[-1] == "'":
+            valor = valor[1:-1].strip()
+        elif len(valor) >= 2 and valor[0] == valor[-1] == '"':
+            try:
+                valor = json.loads(valor).strip()
+            except json.JSONDecodeError:
+                valor = valor[1:-1].strip()
+        if not valor.startswith(("{", "[")):
+            valor = base64.b64decode("".join(valor.split()), validate=True).decode("utf-8-sig")
+        dados = json.loads(valor, strict=False)
+    except (ValueError, RecursionError):
+        raise ConfiguracaoInvalida("O JSON de configuração do Firebase é inválido.") from None
+    if not isinstance(dados, dict) or not dados.get("project_id"):
+        raise ConfiguracaoInvalida("Credencial inválida do serviço Firebase.")
+    chave = dados.get("private_key")
+    if isinstance(chave, str) and chave.startswith("-----BEGIN PRIVATE KEY-----"):
+        dados["private_key"] = chave.replace("\\r\\n", "\n").replace("\\n", "\n")
+    return dados
+
+
 def _carregar_credenciais():
     from firebase_admin import credentials
 
     bruto = os.getenv("FIREBASE_CREDENTIALS_JSON", "").strip()
+    if not bruto and settings.EM_VERCEL:
+        raise ConfiguracaoInvalida("Configure FIREBASE_CREDENTIALS_JSON na hospedagem.")
     if not bruto:
         externo = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
         caminho = settings.BASE_DIR / (externo or "firebase_credentials.json")
@@ -36,15 +63,8 @@ def _carregar_credenciais():
             bruto = caminho.read_text(encoding="utf-8-sig").strip()
         except (UnicodeError, OSError):
             raise ConfiguracaoInvalida("Não foi possível ler a configuração do Firebase.") from None
+    dados = _decodificar(bruto)
     try:
-        if not bruto.startswith(("{", "[")):
-            bruto = base64.b64decode(bruto, validate=True).decode()
-        dados = json.loads(bruto)
-    except (ValueError, UnicodeError, RecursionError):
-        raise ConfiguracaoInvalida("O JSON de configuração do Firebase é inválido.") from None
-    try:
-        if not isinstance(dados, dict) or not dados.get("project_id"):
-            raise ValueError
         return credentials.Certificate(dados)
     except (ValueError, TypeError, KeyError, AttributeError):
         raise ConfiguracaoInvalida("Credencial inválida do serviço Firebase.") from None
