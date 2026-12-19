@@ -1,7 +1,8 @@
 """Cadastro, autenticação e encerramento da sessão."""
 import secrets
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from google.auth.exceptions import GoogleAuthError
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from services import auth_service
 from utils.erros import FormularioInvalido, LoginRecusado
 
@@ -46,8 +47,17 @@ def login():
 
 
 def _tela_cadastro(valores=None, status=200):
-    pagina = render_template("register.html", valores=valores or {},
-                             exige_codigo=auth_service.cadastro_exige_codigo())
+    try:
+        exige_codigo = auth_service.cadastro_exige_codigo()
+    except GoogleAuthError as erro:
+        # A consulta só decide se o código precisa aparecer. A transação
+        # sempre valida o primeiro administrador, inclusive após uma falha.
+        if request.method != "GET":
+            raise
+        current_app.logger.error("OAuth indisponível ao consultar bootstrap (%s)", type(erro).__name__)
+        flash("O serviço de contas está indisponível. Recarregue a página antes de enviar o cadastro.", "error")
+        exige_codigo = False
+    pagina = render_template("register.html", valores=valores or {}, exige_codigo=exige_codigo)
     return pagina, status
 
 

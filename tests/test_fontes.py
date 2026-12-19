@@ -107,3 +107,13 @@ class FontesFirebase(TestCase):
         with patch.object(settings, "EM_VERCEL", True):
             with self.assertRaisesRegex(ConfiguracaoInvalida, "FIREBASE_CREDENTIALS_JSON"):
                 firebase_config._carregar_credenciais()
+
+    def test_oauth_recusado_antes_do_grpc(self):
+        from google.auth.exceptions import RefreshError
+        self.local.write_text(self.json)
+        credencial = self.certificado.return_value.get_credential.return_value
+        credencial.valid = False
+        credencial.refresh.side_effect = RefreshError("invalid_grant")
+        with self.assertRaises(RefreshError):
+            firebase_config._carregar_credenciais()
+        credencial.refresh.assert_called_once()

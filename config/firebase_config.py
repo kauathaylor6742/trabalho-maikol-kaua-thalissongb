@@ -65,9 +65,26 @@ def _carregar_credenciais():
             raise ConfiguracaoInvalida("Não foi possível ler a configuração do Firebase.") from None
     dados = _decodificar(bruto)
     try:
-        return credentials.Certificate(dados)
+        certificado = credentials.Certificate(dados)
     except (ValueError, TypeError, KeyError, AttributeError):
         raise ConfiguracaoInvalida("Credencial inválida do serviço Firebase.") from None
+
+    # O gRPC transforma uma recusa OAuth em UNAVAILABLE e repete a leitura.
+    # Validar uma vez antes da primeira conexão mantém o erro original.
+    credencial = certificado.get_credential()
+    if not credencial.valid and not os.getenv("FIRESTORE_EMULATOR_HOST"):
+        from google.auth.transport.requests import Request
+        from requests import Session
+
+        with Session() as sessao:
+            transporte = Request(session=sessao)
+
+            def enviar(**kwargs):
+                kwargs["timeout"] = 5
+                return transporte(**kwargs)
+
+            credencial.refresh(enviar)
+    return certificado
 
 
 def get_db():
